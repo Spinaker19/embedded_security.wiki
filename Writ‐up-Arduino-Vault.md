@@ -71,9 +71,9 @@ if mdp != "":
     print(f"{hash[0]}")
     print(f"{salt[0]}")
 ```
-Je trouve donc le mot de passe: f7-@Jp0w.
-Il me rend donc le hash: 35F14EE7A7BA11A4852335A7D8D60E5B49F6EEDE46627CDA79CCA8D043AC028A
-ansi que le salt: 643A3823
+Je trouve donc le mot de passe: f7-@Jp0w.<br>
+Il me rend donc le hash: 35F14EE7A7BA11A4852335A7D8D60E5B49F6EEDE46627CDA79CCA8D043AC028A<br>
+ansi que le salt: 643A3823<br>
 
 Ceci dit, aucune attaque hardware n'a ici été réalisé, il y a juste eu un cablage sur les pins de l'arduino.
 La prochaine étape est donc d'essayer de faire des attaques hardware pour trouver le mot de passe de cette façon, et non de façon software.
