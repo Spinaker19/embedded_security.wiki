@@ -1,3 +1,8 @@
+# Attack tree
+Voici un attack tree de la situation de base
+```mermaid
+```
+
 # Découverte de la carte
 La première chose que j'ai faite, c'est communiqué en serial avec l'arduino, via la port USB-B.
 J'ai utilisé un baudrate de 115200, puisque c'est ce qu'on a utilisé pour upload le firmware.
