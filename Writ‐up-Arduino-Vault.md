@@ -131,7 +131,7 @@ Il est alors temps de se tourner vers le code source. On remarque qu'il contient
 Le firmware a donc, par défaut, une contre-mesure implémentée empêchant le voltage glitching. Pour le bien pédagogique, le projet change alors légèrement d'objectif: on va désormais essayer de rendre le firmware vulnérable à notre attaque.
 
 ## 3e Campagne d'attaque
-Grâce à Claude AI, capable de lire et interpréter des binaires, on se rend compte que la condition if n'existe pas. Elle a été "dissoute" lors de la compilation dans chaque branche de la loop. On appelle cela l'inlining, le compilateur recopie la fonction à l'endroit de l'appel pour optimiser le programme. Pour empêcher cela, on peut ajouter lors de la déclaration de la fonction ```__attribute__((noinline))```. Le compilateur créera alors un vrai call, une instruction qu'on peut tenter de sauter. On modifie aussi la fonction de vérification pour bien faire toutes les loops avant de return (on abandonne donc complètement le early-exit). On aurait aussi pu faire un simple ```if(strcmp())```. Une fois ce nouveau firmware uploadé, on peut lancer une 3e campagne, avec le même code, en ajustant simplement les timings pour ce nouveau firmware.
+Grâce à Claude AI, capable de lire et interpréter des binaires, on se rend compte que la condition if n'existe pas. Elle a été "dissoute" lors de la compilation dans chaque branche de la loop. On appelle cela l'inlining, le compilateur recopie la fonction à l'endroit de l'appel pour optimiser le programme. Pour empêcher cela, on peut ajouter lors de la déclaration de la fonction ```__attribute__((noinline))```. Le compilateur créera alors un vrai call, une instruction qu'on peut tenter de sauter. On modifie aussi la fonction de vérification pour bien faire toutes les loops avant de return (on abandonne donc complètement le early-exit). On aurait aussi pu faire un simple ```if(strcmp())```. Une fois ce nouveau firmware uploadé, on peut lancer une 3e campagne, avec le même code, en ajustant simplement les timings pour ce nouveau firmware. On a aussi récupéré le firmware directement sur l'arduino, pour être sur que les changement avait bien été pris en compte.
 
 ## Résultats
 ```
@@ -151,4 +151,18 @@ On peut donc voir dans ce rapport de fin de campagne qu'on arrive toujours à gl
 Autre fait intéressant, on réceptionne de temps en temps ce qui semble être un dump mémoire. Il contient des parties du message envoyé sur l'autre communication série. 
 
 ## Interprétations
-![](https://github.com/Spinaker19/embedded_security/blob/main/Notes/pulseview_id_tx.png)
+La première chose intéressante à faire avec ces résultats, c'est de créer une matrice représentant l'effet de l'attaque en fonction de ses paramètres.
+![](https://github.com/Spinaker19/embedded_security/blob/main/fig2_carte_sensibilite.png)
+On peut donc y voir qu'un ext_offset de ~315 semble perturber la carte de façon assez certaine. Attention cependant, perturber la carte ne veut pas dire craquer le mot de passe, mais bien simplement créer une anomalie.
+On peut aussi regarder la répartition des différents types de résultats.
+![](https://github.com/Spinaker19/embedded_security/blob/main/fig4_taxonomie.png)
+On y voit principalement du charabia, ce qui ne nous aide pas énormément. Le dump de mémoire est minoritaire. Il pourrait être intéressant de creuser un peu de ce côté-là, voir à quel point on peut cibler ce dump.
+
+## Piste d'amélioration
+Malheureusement, la vérification n'a donc pas pu être passée avec une attaque hardware de voltage glitching. La cause la plus probable est que l'arduino fonctionne en 16MHz, soit 62,5ns par instruction. Le chipwhisperer nano a une incertitude de 200ns sur le moment où l'attaque est déclenchée, soit plus de 3 instructions. Ce serait donc intéressant de:
+- Investir dans un matériel de meilleure qualité, permettant un glitching plus précis
+- Manipuler la fréquence de l'arduino, non pas pour créer du clock glitching, mais simplement le ralentir de manière à ce que le chipwhisperer nano puisse glitcher une seule instruction
+Les autres causes ont été écartées, que ce soit l'alimentation, le firmware, la lecture du trigger, ou encore le balayage de suffisamment de paramètres.
+
+# Conclusion
+En faisant un code facilitant l'attaque SPA (le early-exit est parfait pour ça), ça a en fait renforcé la résistance aux attaques de type voltage glitching. Il y a donc un compromis à trouver pour résister à ces deux attaques. Le secret n'aura donc été récupéré que de façon software. L'attaque physique a été capable d'injecter une faute mais s'est vue limitée par le matériel (nano).
