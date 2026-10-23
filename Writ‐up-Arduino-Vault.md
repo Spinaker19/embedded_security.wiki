@@ -16,6 +16,8 @@ graph TD
     HW4 --> HWSEC["Effet secondaire : fuite mémoire ✅"]
 ```
 
+---
+
 # Découverte de la carte
 La première chose que j'ai faite, c'est communiquer en serial avec l'arduino, via le port USB-B.
 J'ai utilisé un baudrate de 115200, puisque c'est ce qu'on a utilisé pour upload le firmware.
@@ -35,6 +37,8 @@ En utilisant la commande *strings* sur le binaire, on peut observer les strings 
 On retrouve, entre autres, le message reçu lorsqu'on lui parle en serial.
 J'ai aussi pu générer un code assembleur de ce qui se passe dans l'arduino.
 
+---
+
 # Identifier le canal
 Le serial nous laisse donc sous-entendre qu'il faut essayer de trouver une autre façon de communiquer avec l'arduino.
 On sait qu'une doit exister puisqu'on doit pouvoir lui donner un mot de passe, pour qu'il nous rende le hash.
@@ -44,7 +48,9 @@ J'ai donc essayé différentes pins pour voir s'il y avait de l'activité sur l'
 ![](https://github.com/Spinaker19/embedded_security/blob/main/Notes/pulseview_id_tx.png)
 On peut observer un signal sur la pin 1 (miroir du serial), et sur la pin 11. On peut donc tenter une communication sur la pin 11.
 
-## Attaque Software
+---
+
+# Attaque Software
 En se connectant en UART sur la pin 11 pour le TX et en testant les autres pins pour la RX, je peux lancer une connexion UART via un FT232RL converter.
 Je fais ensuite une for loop qui essaye toutes les strings trouvées dans le binaire comme mot de passe.
 Voici le script:
@@ -96,6 +102,8 @@ ainsi que le salt: 643A3823<br>
 
 Ceci dit, aucune attaque hardware n'a ici été réalisée, il y a juste eu un câblage sur les pins de l'arduino.
 La prochaine étape est donc d'essayer de faire des attaques hardware pour trouver le mot de passe de cette façon, et non de façon software.
+
+---
 
 # Attaque Hardware
 Pour ce projet, j'ai décidé d'explorer la solution du fault injection, et plus spécifiquement du voltage glitching. L'idée de ce genre d'attaque est d'essayer de perturber le programme en cours en court-circuitant très brièvement, et à un instant très précis l'alimentation du micro-controller. Pour cela, la chipwhisperer nano est équipé d'une crowbar, 3 pins dont la centrale est tirée à la masse par un transistor. Si on y branche donc le VCC de l'arduino et le GND, on peut court-circuiter à un moment précis et pour un moment voulu la tension d'alimentation.
@@ -163,6 +171,8 @@ Malheureusement, la vérification n'a donc pas pu être passée avec une attaque
 - Investir dans un matériel de meilleure qualité, permettant un glitching plus précis
 - Manipuler la fréquence de l'arduino, non pas pour créer du clock glitching, mais simplement le ralentir de manière à ce que le chipwhisperer nano puisse glitcher une seule instruction
 Les autres causes ont été écartées, que ce soit l'alimentation, le firmware, la lecture du trigger, ou encore le balayage de suffisamment de paramètres.
+
+---
 
 # Conclusion
 En faisant un code facilitant l'attaque SPA (le early-exit est parfait pour ça), ça a en fait renforcé la résistance aux attaques de type voltage glitching. Il y a donc un compromis à trouver pour résister à ces deux attaques. Le secret n'aura donc été récupéré que de façon software. L'attaque physique a été capable d'injecter une faute mais s'est vue limitée par le matériel (nano).
