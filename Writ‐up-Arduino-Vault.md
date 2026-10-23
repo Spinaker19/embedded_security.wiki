@@ -113,4 +113,19 @@ Via la breadboard, on récupère le 5V et le GND qu'on met dans le header glitch
 Une autre solution aurait été de désouder ou au moins court-circuit le système d'alimentation de l'arduino. Il y a entre autre 2 grosses capacités de lissage qu'on aurait pu supprimer.
 
 ## 2e Campagne d'attaque
-Une fois notre nouvelle configuration hardware réalisée, on peut lancer la même campagne d'attaque. Les résultats sont un peu plus 
+Une fois notre nouvelle configuration hardware réalisée, on peut lancer la même campagne d'attaque.
+
+## Résultats
+```
+Type de faute                         count    exemple (le plus long)
+----------------------------------------------------------------------------------------------------
+ACCESS DENIED (refus normal)          54945    '>>(\nCCESS DENIED\r\n\r\nEnter password:\r\n>>(\nCC
+charabia (octets/répétition)          2356     'ÀàÀàÀÀàÀÀàÀÀàÀàÀÀàÀÀàÀÀàÀàÀÀàÀÀàÀÀàÀÀÀÀàÀÀàÀÀàÀÀàÀà
+boucle de prompt corrompue            664      'Enter EntEnter EntEnter EntEnter EntEnter EntEnter 
+Crash muet                            244      ' DENIED\r\n\r\nEnter password:\r\n'
+dump mémoire (hex)                    46       '65206D61696E20656E7472616E63652E004E6F20696E7075742
+
+DUMP MEMOIRE (resultat secondaire) : 46 tentatives ont fuite de la memoire en hex.
+  hex   : 65206D61696E20656E7472616E63652E004E6F20696E7075742E20456E74657220706173 ...
+  ASCII : 'e main entrance.\x00No input. Enter password:\x00>> ACCESS GRANTED'
+```
